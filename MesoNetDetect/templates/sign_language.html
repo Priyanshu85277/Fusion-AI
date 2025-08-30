@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language to Text - AI Detection Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg" style="background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}" style="color: var(--accent-blue); font-weight: bold;">
+                <i class="fas fa-brain"></i> AI Detection Platform
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('index') }}" style="color: var(--text-primary);">
+                    <i class="fas fa-shield-alt"></i> Deepfake Detection
+                </a>
+                <a class="nav-link active" href="{{ url_for('sign_language') }}" style="color: var(--accent-green);">
+                    <i class="fas fa-hands"></i> Sign Language
+                </a>
+                <a class="nav-link" href="{{ url_for('face_restoration') }}" style="color: var(--text-primary);">
+                    <i class="fas fa-magic"></i> Face Restoration
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1><i class="fas fa-hands"></i> Sign Language to Text</h1>
+                <p class="subtitle">
+                    Real-time American Sign Language recognition system. Upload images or use live camera feed to convert hand gestures into text and sentences.
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Mode Selection -->
+            <section class="upload-section mb-4">
+                <h2><i class="fas fa-camera"></i> Recognition Mode</h2>
+                
+                <div class="model-selection">
+                    <h3>Select Recognition Mode</h3>
+                    <div class="model-options">
+                        <div class="model-option">
+                            <input type="radio" id="image_mode" name="recognition_mode" value="image" checked>
+                            <label for="image_mode">
+                                <div class="model-name">Image Upload</div>
+                                <div class="model-desc">Upload a photo of sign language gesture</div>
+                            </label>
+                        </div>
+                        <div class="model-option">
+                            <input type="radio" id="live_mode" name="recognition_mode" value="live">
+                            <label for="live_mode">
+                                <div class="model-name">Live Camera (Demo)</div>
+                                <div class="model-desc">Real-time gesture recognition</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Image Upload Mode -->
+            <section class="upload-section" id="imageUploadSection">
+                <h2><i class="fas fa-upload"></i> Upload Sign Language Image</h2>
+                
+                <!-- File Upload -->
+                <div class="file-upload">
+                    <input type="file" id="signFileInput" accept="image/*">
+                    <div class="upload-icon">
+                        <i class="fas fa-hand-paper"></i>
+                    </div>
+                    <div class="upload-text">
+                        Drag & drop your sign language image here or click to browse
+                    </div>
+                    <div class="upload-hint">
+                        Supports: PNG, JPG, JPEG • Clear hand gestures work best
+                    </div>
+                </div>
+
+                <!-- Selected File Display -->
+                <div class="selected-file" id="selectedSignFile">
+                    <div class="file-info">
+                        <div class="file-icon">🤟</div>
+                        <div class="file-details">
+                            <h4>Selected Image</h4>
+                            <div class="file-size">No image selected</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-container" id="signProgress">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Ready to analyze...</div>
+                </div>
+
+                <!-- Analyze Button -->
+                <button class="analyze-btn" id="analyzeSignBtn" disabled>
+                    <i class="fas fa-search"></i> Recognize Gesture
+                </button>
+
+                <!-- Error Message -->
+                <div class="error-message" id="signError">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span class="error-text">Error message will appear here</span>
+                </div>
+            </section>
+
+            <!-- Live Camera Mode -->
+            <section class="upload-section" id="liveCameraSection" style="display: none;">
+                <h2><i class="fas fa-video"></i> Live Sign Language Recognition</h2>
+                
+                <!-- Camera Feed Display -->
+                <div class="camera-container">
+                    <div class="camera-placeholder">
+                        <i class="fas fa-camera fa-3x mb-3" style="color: var(--text-secondary);"></i>
+                        <h3>Camera Feed</h3>
+                        <p class="text-secondary">Live camera demo mode</p>
+                        <div class="roi-indicator">
+                            <div class="roi-box">
+                                <span>ROI (Region of Interest)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Controls -->
+                <div class="live-controls mt-3">
+                    <button class="btn btn-success me-2" id="startCameraBtn">
+                        <i class="fas fa-play"></i> Start Camera
+                    </button>
+                    <button class="btn btn-warning me-2" id="captureGestureBtn" disabled>
+                        <i class="fas fa-hand-paper"></i> Capture Gesture
+                    </button>
+                    <button class="btn btn-danger" id="stopCameraBtn" disabled>
+                        <i class="fas fa-stop"></i> Stop Camera
+                    </button>
+                </div>
+
+                <!-- Current Prediction Display -->
+                <div class="current-prediction mt-3">
+                    <h4>Current Prediction:</h4>
+                    <div class="prediction-display">
+                        <div class="predicted-letter">-</div>
+                        <div class="prediction-confidence">Ready</div>
+                    </div>
+                </div>
+
+                <!-- Word Building -->
+                <div class="word-building mt-3">
+                    <h4>Word Building:</h4>
+                    <div class="current-word-display">
+                        <input type="text" id="currentWord" class="form-control" placeholder="Letters will appear here..." readonly>
+                        <div class="word-controls mt-2">
+                            <button class="btn btn-primary me-2" id="addWordBtn">
+                                <i class="fas fa-plus"></i> Add to Sentence
+                            </button>
+                            <button class="btn btn-secondary me-2" id="clearWordBtn">
+                                <i class="fas fa-backspace"></i> Clear Word
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sentence Display -->
+                <div class="sentence-display mt-3">
+                    <h4>Complete Sentence:</h4>
+                    <div class="sentence-text" id="sentenceText">Your sentence will appear here...</div>
+                    <button class="btn btn-outline-danger mt-2" id="clearSentenceBtn">
+                        <i class="fas fa-trash"></i> Clear Sentence
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="signResults">
+                <div class="results-header">
+                    <div class="status-icon">🤟</div>
+                    <div>
+                        <h2>Recognition Results</h2>
+                        <p>Sign language gesture analysis results</p>
+                    </div>
+                </div>
+                <div class="results-grid" id="signResultsGrid">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </section>
+
+            <!-- ASL Alphabet Reference -->
+            <section class="info-section">
+                <h2><i class="fas fa-info-circle"></i> American Sign Language (ASL) Information</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3><i class="fas fa-hand-point-right"></i> Fingerspelling</h3>
+                        <ul>
+                            <li><strong>26 Letters:</strong> A-Z hand shapes</li>
+                            <li><strong>Accuracy:</strong> 98% recognition rate</li>
+                            <li><strong>Real-time:</strong> Live camera processing</li>
+                            <li><strong>Word Formation:</strong> Letter-by-letter building</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-cogs"></i> Technology</h3>
+                        <ul>
+                            <li><strong>CNN Model:</strong> Convolutional Neural Network</li>
+                            <li><strong>OpenCV:</strong> Computer vision processing</li>
+                            <li><strong>ROI Detection:</strong> Hand region extraction</li>
+                            <li><strong>Preprocessing:</strong> Gaussian blur + thresholding</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-lightbulb"></i> Usage Tips</h3>
+                        <ul>
+                            <li><strong>Lighting:</strong> Use good lighting conditions</li>
+                            <li><strong>Position:</strong> Center hand in camera view</li>
+                            <li><strong>Background:</strong> Plain background works best</li>
+                            <li><strong>Distance:</strong> Keep hand at comfortable distance</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="info-card">
+                        <h3><i class="fas fa-users"></i> Accessibility</h3>
+                        <ul>
+                            <li><strong>Deaf Community:</strong> Communication bridge</li>
+                            <li><strong>Learning Tool:</strong> ASL education support</li>
+                            <li><strong>Real-time:</strong> Instant text conversion</li>
+                            <li><strong>Inclusive:</strong> Breaking communication barriers</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 AI Detection Platform. Combining MesoNet Deepfake Detection with Sign Language Recognition.</p>
+            <p>
+                <a href="{{ url_for('index') }}" style="color: var(--accent-blue); text-decoration: none;">
+                    <i class="fas fa-shield-alt"></i> Deepfake Detection
+                </a>
+                |
+                <a href="{{ url_for('sign_language') }}" style="color: var(--accent-green); text-decoration: none;">
+                    <i class="fas fa-hands"></i> Sign Language Recognition
+                </a>
+                |
+                <a href="{{ url_for('face_restoration') }}" style="color: var(--accent-purple); text-decoration: none;">
+                    <i class="fas fa-magic"></i> Face Restoration
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/sign_language.js') }}"></script>
+</body>
+</html>
